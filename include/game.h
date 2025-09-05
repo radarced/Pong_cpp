@@ -7,6 +7,8 @@
 #include "TextureManager.h"
 #include "ScoreManager.h"
 #include "InputManager.h"
+#include "FontManager.h"
+#include "UiManager.h"
 
 enum GameState
 {
@@ -69,7 +71,11 @@ private:
   // InputManager - > handles ui input , entity input
   InputManager m_inputmgr;
 
-  // trahs
+  // UiManager - > handles all ui related things like updating score/wins etc;Does not render the
+  // ui;
+  UiManager m_uimgr;
+  // FontManager - > loads in font passes font to diffrent mgrs , deletes font
+  FontManager m_FontMgr;
   int WidthW, HeightW;
 };
 #endif

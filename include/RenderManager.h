@@ -20,6 +20,7 @@ struct WDimensions
 };
 
 typedef SDL_Rect Rect;
+struct Buttons;
 
 class RenderManager
 {
@@ -30,6 +31,7 @@ public:
   void DrawBall(Ball&);
   void DrawGlider(Glider&, RenderParam p_RenderParam);
   void setETextures();
+  void DrawUi();
 
   inline void setLTxMgr(LTextureManager* p_TxMgr)
   {
@@ -40,6 +42,12 @@ public:
   inline void setRenderer(SDL_Renderer* p_Ren)
   {
     m_Renderer = p_Ren;
+  }
+
+  inline void SetUiPtrs(Buttons* p_buttons)
+  {
+    m_buttons = p_buttons;
+    std::cout << (void*)m_buttons;
   }
 
   void OnWindowResize(float p_WidthRatio, float p_HeightRatio)
@@ -59,6 +67,8 @@ private:
 
   // these are used so that i dont need to computed float and width ratios every render
   WDimensions W_Dimension;
+
+  Buttons* m_buttons;
 };
 
 typedef RenderManager RenMgr;

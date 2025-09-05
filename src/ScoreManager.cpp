@@ -12,6 +12,7 @@ bool ScoreManager::TeamWin(TEAM p_Team)
     {
       std::cout << "BLUE WON!" << std::endl;
       Won = true;
+      bluewon++;
     }
     break;
   case TEAM_RED:
@@ -19,6 +20,7 @@ bool ScoreManager::TeamWin(TEAM p_Team)
     {
       std::cout << "RED WON!" << std::endl;
       Won = true;
+      redwon++;
     }
     break;
   default:

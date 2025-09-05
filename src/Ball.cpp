@@ -34,7 +34,7 @@ bool _CollideWall(Vec2& NextPos)
 
 void Accelerate(Vec2& Acceleartion)
 {
-  Acceleartion *= 1.5f;
+  Acceleartion *= 1.1f;
 }
 
 void _InvertBallMovement(Ball& p_ball)

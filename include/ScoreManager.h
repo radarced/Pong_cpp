@@ -24,6 +24,24 @@ public:
   void IncrementWin(TEAM p_Team);
   bool TeamWin(TEAM p_Team);
 
+public:
+  unsigned int GetBlueScore()
+  {
+    return bluescore;
+  }
+  unsigned int GetRedScore()
+  {
+    return redscore;
+  }
+  unsigned int GetBlueWin()
+  {
+    return bluewon;
+  }
+  unsigned int GetRedWin()
+  {
+    return redwon;
+  }
+
 private:
   unsigned int bluescore;
   unsigned int redscore;

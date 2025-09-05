@@ -22,11 +22,11 @@ void EntityManager::UpdateAllEntities(float dt)
   }
   if (m_Ball.Position.x <= 0)
   { // Ball goes to left side
-    m_GameMgr->Score(TEAM_BLUE);
+    m_GameMgr->Score(TEAM_RED);
   }
   else if (m_Ball.Position.x >= WIDTH)
   { // Ball goes to Right Side
-    m_GameMgr->Score(TEAM_RED);
+    m_GameMgr->Score(TEAM_BLUE);
   }
 }
 

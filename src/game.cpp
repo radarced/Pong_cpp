@@ -3,6 +3,7 @@
 #include <SDL_image.h>
 #include <cmath>
 #include <iostream>
+#include <SDL_ttf.h>
 
 // so i want the background to be rendered using a texture;
 // we'll have an entity Manager;
@@ -14,7 +15,7 @@ Game::Game()
     :
 
       m_window(nullptr), m_renderer(nullptr), m_GameState(GAME_STATEMENU),
-      m_EntityManager(WIDTH, HEIGHT), m_LTxMgr(), m_ScoreMgr(), m_inputmgr(), gamerunning(true)
+      m_EntityManager(WIDTH, HEIGHT), gamerunning(true)
 {
   if (this->Init())
   {
@@ -89,20 +90,25 @@ void Game::OnWindowResize()
 void Game::Render()
 { // check state and run accordingly;
   // so we want to set the proper aspect ratio 3 : 2 to our 4 : 3 window;
-  SDL_Rect DestRect = {0, 0, WidthW, HeightW};
-  this->m_Background_Image->RenderQuad(&DestRect, this->m_renderer);
+  SDL_FRect DestRect = {0.0f, 0.0f, (float)WidthW, (float)HeightW};
+  this->m_Background_Image->RenderQuad(&DestRect, this->m_renderer, SDL_FLIP_HORIZONTAL);
   switch (m_GameState)
   {
   case GAME_STATERUNNING:
     m_EntityManager.RenderAllEntities();
+    // render Score,Wins;
+    m_RenderManager.DrawUi();
     break;
   case GAME_STATEENDED:
     m_EntityManager.RenderAllEntities();
+    // render PlayAgain,Menu,Entities!;
     break;
   case GAME_STATEMENU:
+    // Render PlayNew,Quit
     break;
   case GAME_STATEPAUSED:
     m_EntityManager.RenderAllEntities();
+    // Render Menu,Resume
     break;
   default:
 
@@ -148,6 +154,15 @@ bool Game::LoadAssets()
   else
   {
     m_LTxMgr.LoadAll(WindowSurface);
+    if (m_FontMgr.LoadAll())
+    {
+      printf("woohoo fonts loaded in %s", TTF_GetError());
+    }
+    else
+    {
+      success = false;
+      printf("fonts could not be loaded%s", TTF_GetError());
+    }
     this->m_Background_Image = m_LTxMgr.GetTextureByID("background");
   }
 
@@ -229,11 +244,13 @@ void Game::Score(TEAM p_Team)
 void Game::OnScore(TEAM p_Team)
 {
   // if ScoreMgr.TeamWin() then reset game else
-  if (m_ScoreMgr.TeamWin(p_Team))
-  { // team Won!
+  if (m_ScoreMgr.TeamWin(p_Team)) // game ended!;
+  {                               // team Won!
     m_ScoreMgr.ResetScore();
     m_GameState = GAME_STATEENDED;
   }
+  // Update Score Ui + WhoWon;
+  m_uimgr.LoadAll();
 }
 
 void Game::RenderClear()
@@ -251,14 +268,24 @@ void Game::InitGame()
 {
   m_EntityManager.setRenderer(m_renderer);
   m_RenderManager.setRenderer(m_renderer);
-  OnWindowResize();
+  OnWindowResize(); // this is to just start off the game
+
+  m_RenderManager.setLTxMgr(&m_LTxMgr);
 
   m_EntityManager.setRenMgr(&m_RenderManager);
-  m_RenderManager.setLTxMgr(&m_LTxMgr);
   m_EntityManager.setScoreMgr(&m_ScoreMgr);
   m_EntityManager.setGameMgr(this);
   m_EntityManager.setInputMgr(&m_inputmgr);
 
+  // all uimgr setters
+  m_uimgr.SetTxMgr(&m_LTxMgr);
+  m_uimgr.SetRen(m_renderer);
+  m_uimgr.SetFontMgr(&m_FontMgr);
+  m_uimgr.GetFont();
+  m_uimgr.SetRenMgr(&m_RenderManager);
+  m_uimgr.SetScoreMgr(&m_ScoreMgr);
+  m_uimgr.LoadAll();
+  // HEY DONT TOUCH THIS ^^ the order matters....
   m_EntityManager.ResetAllEntities();
 }
 
@@ -271,9 +298,10 @@ void Game::ResetGame()
 void Game::Close()
 {
   m_LTxMgr.FreeAll();
-
+  m_FontMgr.DeleteAll();
   IMG_Quit();
   SDL_Quit();
+  TTF_Quit();
 }
 
 template <typename T> void LogT(T a, const char* Message)
@@ -316,6 +344,10 @@ bool Game::Init() // sdl image subsystem window , renderer
     // == true; not flag & flag == false; hence it wokrs!
     SDL_Log("oof", IMG_GetError());
     return success;
+  }
+  if (TTF_Init() == -1)
+  { // couldnt intialize TTF
+    std::cout << "TTF could not be initialized\n" << TTF_GetError();
   }
 
   SDL_SetRenderDrawColor(this->m_renderer, 0x00, 0x00, 0xFF, 0xF9);

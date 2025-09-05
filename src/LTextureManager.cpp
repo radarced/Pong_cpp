@@ -17,6 +17,10 @@ void LTextureManager::LoadAll(SDL_Surface* p_WinSurface)
   TxContainer["ball"] = PtrToHeapTx;
 
   PtrToHeapTx = new LTexture();
+  PtrToHeapTx->LoadFromFile("./assets/Button.bmp", m_Ren);
+  TxContainer["button"] = PtrToHeapTx;
+
+  PtrToHeapTx = new LTexture();
   if (PtrToHeapTx->LoadAndConvert("./assets/Background.bmp", m_Ren, p_WinSurface))
   {
     SDL_Log("yay backgorund image loaded");
@@ -26,6 +30,7 @@ void LTextureManager::LoadAll(SDL_Surface* p_WinSurface)
   {
     delete PtrToHeapTx;
   }
+  // ui
 }
 
 LTexture* LTextureManager::GetTextureByID(const char* Id)

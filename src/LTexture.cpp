@@ -102,11 +102,41 @@ void LTexture::Render(int x, int y, SDL_Rect* clip,
   SDL_RenderCopy(INrenderer, this->Tx, clip, &rect);
 }
 
-void LTexture::RenderQuad(const SDL_Rect* DestRect, SDL_Renderer* INrenderer)
+void LTexture::RenderQuad(const SDL_FRect* DestRect, SDL_Renderer* INrenderer,
+                          SDL_RendererFlip p_renderflip)
 {
-  SDL_RenderCopy(INrenderer, this->Tx, NULL, DestRect);
+  SDL_RenderCopyExF(INrenderer, this->Tx, NULL, DestRect, 0.0f, NULL, p_renderflip);
 }
 
+bool LTexture::LoadFromText(const char* p_Text, SDL_Renderer* p_renderer, TTF_Font* p_font)
+{
+  bool success = true;
+  SDL_Surface* temp = nullptr;
+  temp = TTF_RenderUTF8_Solid(p_font, p_Text, {0, 0, 0});
+  if (!temp)
+  {
+    printf("%s", TTF_GetError());
+    success = false;
+  }
+  else
+  {
+    Tx = SDL_CreateTextureFromSurface(p_renderer, temp);
+    SDL_SetTextureBlendMode(Tx, SDL_BLENDMODE_BLEND);
+    mWidth = temp->w;
+    mHeight = temp->h;
+    std::cout << mWidth << "," << mHeight << "\n";
+    if (!Tx)
+    {
+      SDL_Log("ERROR : %s", TTF_GetError());
+      success = false;
+    }
+  }
+  if (Tx != nullptr)
+  {
+    SDL_FreeSurface(temp);
+  }
+  return success;
+}
 void LogQuad(SDL_Rect* Rect)
 {
   std::cout << Rect->x << "," << Rect->y << "," << Rect->w << "," << Rect->h << ",\n";
